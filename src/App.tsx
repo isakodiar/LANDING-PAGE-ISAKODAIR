@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, Moon, Sun } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowUpRight, Check, Moon, Play, Sun, X } from 'lucide-react';
 import { getService, services, whatsappUrl, type Service, type ServiceId } from './data';
+import { heroClips, serviceMedia, type PortfolioMedia } from './media';
 
 type Theme = 'light' | 'dark';
 type Screen = { kind: 'home' } | { kind: 'service'; id: ServiceId } | { kind: 'quote'; id?: ServiceId; merchandiseKind?: MerchKind };
@@ -88,6 +89,64 @@ function App() {
   );
 }
 
+
+function HeroShowreel() {
+  const ref = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [motionEnabled, setMotionEnabled] = useState(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    return !reduced && !saver;
+  });
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setMotionEnabled(!query.matches && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    query.addEventListener?.('change', onChange);
+    return () => query.removeEventListener?.('change', onChange);
+  }, []);
+  useEffect(() => {
+    if (!ref.current) return;
+    if (!('IntersectionObserver' in window)) { setVisible(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .05 });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!motionEnabled || !visible) return;
+    const timer = window.setInterval(() => setIndex(current => (current + 1) % heroClips.length), 4600);
+    return () => window.clearInterval(timer);
+  }, [motionEnabled, visible]);
+  useEffect(() => {
+    const node = videoRef.current;
+    if (!node) return;
+    if (motionEnabled && visible) node.play().catch(() => { /* Keep poster when autoplay is unavailable. */ });
+    else node.pause();
+  }, [index, motionEnabled, visible]);
+  return <div ref={ref} className="hero-ambient" aria-hidden="true">
+    <img className="hero-ambient__poster" src={heroClips[0].poster} alt="" decoding="async" />
+    {motionEnabled && <video ref={videoRef} key={heroClips[index].src} className="hero-ambient__video" src={heroClips[index].src} poster={heroClips[index].poster} muted loop playsInline autoPlay={visible} preload="none" />}
+  </div>;
+}
+
+function MediaPreview({ item, onClose }: { item: PortfolioMedia; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => { if (dialog?.open) dialog.close(); };
+  }, []);
+  return <dialog ref={ref} className="media-dialog" onClose={onClose} onClick={(event) => {
+    if (event.target === event.currentTarget) onClose();
+  }}>
+    <button className="media-dialog__close" type="button" onClick={onClose} aria-label="Cerrar ejemplo">CERRAR <X size={20} aria-hidden /></button>
+    {item.type === 'video' ? <video src={item.src} poster={item.poster} controls autoPlay playsInline className="media-dialog__visual" /> :
+      <img src={item.src} alt={item.title} className="media-dialog__visual" />}
+    <div className="media-dialog__caption"><strong>{item.title}</strong><p>{item.description}</p></div>
+  </dialog>;
+}
+
 function Action({ children, onClick, secondary = false }: { children: React.ReactNode; onClick: () => void; secondary?: boolean }) {
   return <button type="button" className={`action ${secondary ? 'action--secondary' : ''}`} onClick={onClick}>{children}<ArrowUpRight size={22} strokeWidth={2.4} aria-hidden /></button>;
 }
@@ -95,6 +154,7 @@ function Action({ children, onClick, secondary = false }: { children: React.Reac
 function Home({ navigate }: { navigate: (screen: Screen) => void }) {
   return <div className="home">
     <section className="home-hero" aria-labelledby="home-title">
+      <HeroShowreel />
       <p className="eyebrow">INDEPENDENT CREATIVE · MX</p>
       <h1 id="home-title">TU IDEA.<br />HECHA<br /><em>REALIDAD.</em></h1>
       <h2>ESTRATEGIA, DISEÑO Y PRODUCCIÓN</h2>
@@ -122,6 +182,7 @@ function Home({ navigate }: { navigate: (screen: Screen) => void }) {
 
 function ServicePage({ service, navigate }: { service: Service; navigate: (screen: Screen) => void }) {
   const [merchKind, setMerchKind] = useState<MerchKind>('custom');
+  const [preview, setPreview] = useState<PortfolioMedia | null>(null);
   // Reset selections when navigating to another service.
   useEffect(() => setMerchKind('custom'), [service.id]);
   const beginQuote = (kind: MerchKind = merchKind) => navigate({ kind: 'quote', id: service.id, merchandiseKind: service.id === 'merchandise' ? kind : undefined });
@@ -152,14 +213,18 @@ function ServicePage({ service, navigate }: { service: Service; navigate: (scree
       <h2 id="projects-title">TRABAJOS SELECCIONADOS</h2>
       <p>Una muestra rápida. Puedes contactar sin revisar la galería.</p>
       <div className="gallery">
-        {service.examples.map((label, i) => <div className="project-placeholder" key={label} aria-label={`${label}: imágenes próximamente`}>
-          <span className="project-number">0{i + 1}</span>
-          <div><strong>{label}</strong><small>Imagen o video por agregar</small></div>
-        </div>)}
+        {serviceMedia[service.id].map((item, i) => <button key={item.src} type="button" className="project-preview" onClick={() => setPreview(item)} aria-label={'Abrir ' + item.title}>
+          <img src={item.poster} alt="" loading="lazy" decoding="async" />
+          <span className="project-preview__shade" />
+          <span className="project-preview__index">0{i + 1}</span>
+          {item.type === 'video' && <span className="project-preview__play"><Play size={16} fill="currentColor" aria-hidden /></span>}
+          <span className="project-preview__copy"><strong>{item.title}</strong><small>{item.type === 'video' ? 'VER VIDEO' : 'VER IMAGEN'}</small></span>
+        </button>)}
       </div>
       <Action onClick={() => beginQuote()}>{service.id === 'merchandise' && merchKind === 'quaids' ? 'CONSULTAR PRODUCTOS QUAIDS' : 'SOLICITAR COTIZACIÓN'}</Action>
       <p className="endnote">{service.footer}</p>
     </section>
+    {preview && <MediaPreview item={preview} onClose={() => setPreview(null)} />}
   </div>;
 }
 
