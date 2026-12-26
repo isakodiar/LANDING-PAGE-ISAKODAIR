@@ -2,8 +2,8 @@ import type { ServiceId } from './data';
 export type PortfolioMedia = { title: string; type: 'video' | 'image'; src: string; poster: string; description: string };
 const cdn = 'https://res.cloudinary.com/jfum298a';
 const photo = (version: string, id: string, ext: string) => cdn + '/image/upload/c_fill,w_680,h_850,q_auto,f_auto/' + version + '/' + id + '.' + ext;
-const clip = (version: string, id: string, width = 900) => cdn + '/video/upload/c_limit,w_' + width + ',q_auto:eco,f_mp4/' + version + '/' + id + '.mp4';
-const frame = (version: string, id: string, width = 680) => cdn + '/video/upload/so_0.5,c_fill,w_' + width + ',h_' + Math.round(width * 1.25) + ',q_auto,f_jpg/' + version + '/' + id + '.jpg';
+const clip = (version: string, id: string, width = 900) => cdn + '/video/upload/c_limit,w_' + width + '/q_auto:eco/f_mp4/' + version + '/' + id + '.mp4';
+const frame = (version: string, id: string, width = 680) => cdn + '/video/upload/c_fill,h_' + Math.round(width * 1.25) + ',w_' + width + ',so_0.5/q_auto/f_jpg/' + version + '/' + id + '.jpg';
 export const heroClips = [
   { title: 'B-roll de Isak Odair · IMG_4652', src: clip('v1798288352', 'isak-odair/landing/hero/isak-broll-img4652'), poster: frame('v1798288352', 'isak-odair/landing/hero/isak-broll-img4652', 900) },
   { title: 'B-roll de Isak Odair · IMG_4639', src: clip('v1798288346', 'isak-odair/landing/hero/isak-broll-img4639'), poster: frame('v1798288346', 'isak-odair/landing/hero/isak-broll-img4639', 900) },
