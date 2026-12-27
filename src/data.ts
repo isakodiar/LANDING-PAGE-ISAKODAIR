@@ -7,7 +7,7 @@ export type Service = {
   heroLines: [string, string];
   eyebrow: string;
   description: string;
-  categories: [string, string];
+  categories: string[];
   examples: [string, string];
   action: string;
   footer: string;
@@ -20,7 +20,7 @@ export const services: Service[] = [
     short: 'Campañas / Meta Ads / contenido', heroLines: ['ESTRATEGIA', 'Y PUBLICIDAD'],
     eyebrow: 'CAMPAÑAS CON DIRECCIÓN',
     description: 'Estrategia de contenido, campañas digitales y anuncios para conectar con las personas correctas.',
-    categories: ['CAMPAÑAS / ADS', 'ESTRATEGIA DIGITAL'], examples: ['CAMPAÑA / ADS', 'CONTENIDO / PLAN'],
+    categories: ['CAMPAÑAS / ADS', 'ESTRATEGIA DIGITAL', 'META ADS', 'ESTRATEGIA DE CONTENIDO', 'PLANEACIÓN DE REDES', 'ANÁLISIS DE AUDIENCIA'], examples: ['CAMPAÑA / ADS', 'CONTENIDO / PLAN'],
     action: 'COTIZAR ESTRATEGIA', footer: '¿Quieres impulsar tu marca deportiva? Podemos revisar juntos tus objetivos.', brand: 'THE HEAT',
   },
   {
@@ -28,7 +28,7 @@ export const services: Service[] = [
     short: 'Video / fotografía / reels', heroLines: ['PRODUCCIÓN', 'AUDIOVISUAL'],
     eyebrow: 'CONTENIDO CON INTENCIÓN',
     description: 'Video, fotografía, reels y edición para comunicar el valor de tu proyecto.',
-    categories: ['VIDEO COMERCIAL', 'REELS + FOTO'], examples: ['VIDEO / REEL', 'CAMPAÑA / FOTO'],
+    categories: ['VIDEO COMERCIAL', 'REELS + FOTO', 'FOTOGRAFÍA DE PRODUCTO', 'VIDEO PARA REDES', 'EDICIÓN DE VIDEO', 'COBERTURA AUDIOVISUAL'], examples: ['VIDEO / REEL', 'CAMPAÑA / FOTO'],
     action: 'COTIZAR ESTE SERVICIO', footer: '¿Necesitas más ejemplos? Pídelos directamente por WhatsApp.', brand: 'ISAK ODAIR',
   },
   {
@@ -36,7 +36,7 @@ export const services: Service[] = [
     short: 'Identidad visual / dirección de arte', heroLines: ['BRANDING', 'E IDENTIDAD'],
     eyebrow: 'IDENTIDAD CON CARÁCTER',
     description: 'Creamos identidades visuales y dirección de arte que hacen reconocible lo que tu marca representa.',
-    categories: ['IDENTIDAD VISUAL', 'DIRECCIÓN DE ARTE'], examples: ['IDENTIDAD / MARCA', 'SISTEMA / GRÁFICA'],
+    categories: ['IDENTIDAD VISUAL', 'DIRECCIÓN DE ARTE', 'DISEÑO DE LOGOTIPOS', 'SISTEMAS GRÁFICOS', 'MANUAL DE MARCA', 'APLICACIONES DE MARCA'], examples: ['IDENTIDAD / MARCA', 'SISTEMA / GRÁFICA'],
     action: 'COTIZAR MI MARCA', footer: '¿Ya tienes una marca y quieres renovarla? Cuéntame qué necesitas.', brand: 'ISAK ODAIR',
   },
   {
@@ -44,7 +44,7 @@ export const services: Service[] = [
     short: 'Producción / productos QUAIDS', heroLines: ['MERCH', 'PERSONALIZADO'],
     eyebrow: 'TU IDEA, HECHA PRODUCTO',
     description: 'Diseño y producción de merch para marcas, además de nuestras colecciones propias de QUAIDS.',
-    categories: ['PARA TU MARCA', 'PRODUCTOS QUAIDS'], examples: ['MERCH / MARCAS', 'QUAIDS / PRODUCTOS'],
+    categories: ['PARA TU MARCA', 'PRODUCTOS QUAIDS', 'DISEÑO DE MERCH', 'PRENDAS PERSONALIZADAS', 'ESTAMPADOS', 'COLECCIONES'], examples: ['MERCH / MARCAS', 'QUAIDS / PRODUCTOS'],
     action: 'COTIZAR MI MERCH', footer: 'Para tu marca, cotiza un pedido. Para QUAIDS, consulta los productos disponibles.', brand: 'QUAIDS',
   },
   {
@@ -52,7 +52,7 @@ export const services: Service[] = [
     short: 'Web / landing pages / UX/UI', heroLines: ['EXPERIENCIAS', 'DIGITALES'],
     eyebrow: 'EXPERIENCIAS QUE CONECTAN',
     description: 'Landing pages, sitios web y diseño UX/UI para transformar ideas en experiencias claras y útiles.',
-    categories: ['LANDING PAGES', 'DISEÑO UX/UI'], examples: ['LANDING / WEB', 'INTERFAZ / UI'],
+    categories: ['LANDING PAGES', 'DISEÑO UX/UI', 'SITIOS WEB', 'PORTAFOLIOS DIGITALES', 'PROTOTIPOS INTERACTIVOS', 'DISEÑO DE INTERFACES'], examples: ['LANDING / WEB', 'INTERFAZ / UI'],
     action: 'COTIZAR MI WEB', footer: 'El desarrollo técnico se cotiza según funciones y alcance de cada proyecto.', brand: 'ISAK ODAIR',
   },
 ];

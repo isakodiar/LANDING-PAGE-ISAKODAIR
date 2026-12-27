@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, Clapperboard, Megaphone, Monitor, Moon, PenTool, Play, Shirt, Sun, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Clapperboard, Megaphone, Monitor, Moon, PenTool, Play, Pause, Shirt, Sun, X, type LucideIcon } from 'lucide-react';
 import { getService, services, whatsappUrl, type Service, type ServiceId } from './data';
 import { heroClips, serviceMedia, type PortfolioMedia } from './media';
 
@@ -192,6 +192,25 @@ function Home({ navigate }: { navigate: (screen: Screen) => void }) {
 
 
 
+function ServiceCarousel({ categories }: { categories: string[] }) {
+  const [paused, setPaused] = useState(false);
+  return <div className="service-marquee">
+    <div className={`chips${paused ? ' chips--paused' : ''}`} aria-label="Tipos de servicio">
+      <div className="chips__track">
+        <div className="chips__group" role="list">
+          {categories.map(name => <span className="chip" role="listitem" key={name}>{name}</span>)}
+        </div>
+        <div className="chips__group chips__duplicate" aria-hidden="true">
+          {categories.map(name => <span className="chip" key={name}>{name}</span>)}
+        </div>
+      </div>
+    </div>
+    <button className="chips__toggle" type="button" aria-label={paused ? 'Reanudar movimiento de servicios' : 'Pausar movimiento de servicios'} onClick={() => setPaused(value => !value)}>
+      {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
+    </button>
+  </div>;
+}
+
 function ServicePage({ service, navigate }: { service: Service; navigate: (screen: Screen) => void }) {
   const [merchKind, setMerchKind] = useState<MerchKind>('custom');
   const [preview, setPreview] = useState<PortfolioMedia | null>(null);
@@ -205,9 +224,7 @@ function ServicePage({ service, navigate }: { service: Service; navigate: (scree
       <h1 id="detail-title"><span>{service.heroLines[0]}</span><em>{service.heroLines[1]}</em></h1>
       <p>{service.description}</p>
     </section>
-    <div className="chips" aria-label="Tipos de servicio">
-      {service.categories.map((name) => <span className="chip" key={name}>{name}</span>)}
-    </div>
+    <ServiceCarousel key={service.id} categories={service.categories} />
     {service.id === 'merchandise' && <fieldset className="merch-choices">
       <legend>¿QUÉ TIPO DE MERCH NECESITAS?</legend>
       <div className="choice-grid">
@@ -220,14 +237,18 @@ function ServicePage({ service, navigate }: { service: Service; navigate: (scree
       </div>
     </fieldset>}
     <Action onClick={() => beginQuote()}>{service.id === 'merchandise' && merchKind === 'quaids' ? 'CONSULTAR QUAIDS' : service.action}</Action>
-    <section className="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">TRABAJOS SELECCIONADOS</h2>
-      <p>Una muestra rápida. Puedes contactar sin revisar la galería.</p>
+    <section className="projects" aria-label="Portafolio de proyectos">
       <div className="gallery">
-        {serviceMedia[service.id].map((item) => <button key={item.src} type="button" className="project-preview" onClick={() => setPreview(item)} aria-label={'Abrir ' + item.title}>
-          <img src={item.poster} alt="" loading="lazy" decoding="async" />
-          {item.type === 'video' && <span className="project-preview__play"><Play size={16} fill="currentColor" aria-hidden /></span>}
-        </button>)}
+        {serviceMedia[service.id].map((item, index, items) => {
+          const wide = item.width >= item.height;
+          const previous = items[index - 1];
+          const next = items[index + 1];
+          const solo = !wide && (!previous || previous.width >= previous.height) && (!next || next.width >= next.height);
+          return <button key={item.src} type="button" className={`project-preview${wide ? ' project-preview--wide' : solo ? ' project-preview--solo' : ''}`} style={{ aspectRatio: `${item.width} / ${item.height}` }} onClick={() => setPreview(item)} aria-label={'Abrir ' + item.title}>
+            <img src={item.poster} alt="" loading="lazy" decoding="async" width={item.width} height={item.height} />
+            {item.type === 'video' && <span className="project-preview__play"><Play size={16} fill="currentColor" aria-hidden /></span>}
+          </button>;
+        })}
       </div>
       <Action onClick={() => beginQuote()}>{service.id === 'merchandise' && merchKind === 'quaids' ? 'CONSULTAR PRODUCTOS QUAIDS' : 'SOLICITAR COTIZACIÓN'}</Action>
       <p className="endnote">{service.footer}</p>
