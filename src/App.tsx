@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, Moon, Play, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Clapperboard, Megaphone, Monitor, Moon, PenTool, Play, Shirt, Sun, X, type LucideIcon } from 'lucide-react';
 import { getService, services, whatsappUrl, type Service, type ServiceId } from './data';
 import { heroClips, serviceMedia, type PortfolioMedia } from './media';
 
@@ -151,6 +151,14 @@ function Action({ children, onClick, secondary = false }: { children: React.Reac
   return <button type="button" className={`action ${secondary ? 'action--secondary' : ''}`} onClick={onClick}>{children}<ArrowUpRight size={22} strokeWidth={2.4} aria-hidden /></button>;
 }
 
+const serviceIcons: Record<ServiceId, LucideIcon> = {
+  estrategia: Megaphone,
+  audiovisual: Clapperboard,
+  branding: PenTool,
+  merchandise: Shirt,
+  digital: Monitor,
+};
+
 function Home({ navigate }: { navigate: (screen: Screen) => void }) {
   return <div className="home">
     <section className="home-hero" aria-labelledby="home-title">
@@ -164,10 +172,14 @@ function Home({ navigate }: { navigate: (screen: Screen) => void }) {
     <section className="services" aria-labelledby="services-title">
       <div className="section-heading"><h2 id="services-title">ELIGE UN SERVICIO</h2><span>01 — 05</span></div>
       <div className="services-list">
-        {services.map((service) => <button type="button" key={service.id} className="service-card" onClick={() => navigate({ kind: 'service', id: service.id })}>
-          <span className="service-card__copy"><strong>{service.title}</strong><small>{service.short}</small></span>
-          <ArrowUpRight size={24} strokeWidth={2.1} aria-hidden />
-        </button>)}
+        {services.map((service) => {
+          const ServiceIcon = serviceIcons[service.id];
+          return <button type="button" key={service.id} className="service-card" onClick={() => navigate({ kind: 'service', id: service.id })}>
+            <ServiceIcon className="service-card__icon" size={26} strokeWidth={1.8} aria-hidden />
+            <span className="service-card__copy"><strong>{service.title}</strong><small>{service.short}</small></span>
+            <ArrowUpRight size={24} strokeWidth={2.1} aria-hidden />
+          </button>;
+        })}
       </div>
     </section>
     <section className="footer-question">
@@ -191,7 +203,6 @@ function ServicePage({ service, navigate }: { service: Service; navigate: (scree
     <p className="section-code">{service.number} / {service.title}</p>
     <section className="detail-hero" aria-labelledby="detail-title">
       <h1 id="detail-title"><span>{service.heroLines[0]}</span><em>{service.heroLines[1]}</em></h1>
-      <h2>{service.eyebrow}</h2>
       <p>{service.description}</p>
     </section>
     <div className="chips" aria-label="Tipos de servicio">
@@ -213,12 +224,9 @@ function ServicePage({ service, navigate }: { service: Service; navigate: (scree
       <h2 id="projects-title">TRABAJOS SELECCIONADOS</h2>
       <p>Una muestra rápida. Puedes contactar sin revisar la galería.</p>
       <div className="gallery">
-        {serviceMedia[service.id].map((item, i) => <button key={item.src} type="button" className="project-preview" onClick={() => setPreview(item)} aria-label={'Abrir ' + item.title}>
+        {serviceMedia[service.id].map((item) => <button key={item.src} type="button" className="project-preview" onClick={() => setPreview(item)} aria-label={'Abrir ' + item.title}>
           <img src={item.poster} alt="" loading="lazy" decoding="async" />
-          <span className="project-preview__shade" />
-          <span className="project-preview__index">0{i + 1}</span>
           {item.type === 'video' && <span className="project-preview__play"><Play size={16} fill="currentColor" aria-hidden /></span>}
-          <span className="project-preview__copy"><strong>{item.title}</strong><small>{item.type === 'video' ? 'VER VIDEO' : 'VER IMAGEN'}</small></span>
         </button>)}
       </div>
       <Action onClick={() => beginQuote()}>{service.id === 'merchandise' && merchKind === 'quaids' ? 'CONSULTAR PRODUCTOS QUAIDS' : 'SOLICITAR COTIZACIÓN'}</Action>
